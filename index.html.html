@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Latein täglich</title>
+<meta name="claude:search" content="Lern-Website für Latein: Jeden Tag erscheint ein lateinischer Satz auf Gymnasialniveau (Klasse 6 bis 10). Man tippt die Übersetzung ein, bekommt eine Korrektur mit Musterübersetzung und Grammatikhinweis, dann ist der Tag mit einem Schloss gesperrt, bis der nächste Satz kommt. Ähnlich wie ein Wort-des-Tages-Rätsel.">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2a2118;--mute:#7a6a58;--acc:#8c2f2a;--ok:#2f6b3f;--warn:#a2641a;--line:#e2d8c6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181410;--card:#231d17;--ink:#f1e8d9;--mute:#b3a48e;--acc:#e08a7f;--ok:#7fcf94;--warn:#e4b066;--line:#3a3128;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#181410;--card:#231d17;--ink:#f1e8d9;--mute:#b3a48e;--acc:#e08a7f;--ok:#7fcf94;--warn:#e4b066;--line:#3a3128;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 Georgia,"Times New Roman",serif;padding:20px 16px 40px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 2px;letter-spacing:.02em}
+.sub{color:var(--mute);font-size:.95rem;margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.lbl{font:600 .78rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:8px}
+.lat{font-size:1.45rem;line-height:1.45;font-style:italic}
+label{display:block}
+textarea{width:100%;min-height:110px;font:inherit;font-size:1.05rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+button{font:600 1rem system-ui,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px 22px;min-height:48px;cursor:pointer;margin-top:12px}
+:root[data-theme="dark"] button{color:#181410}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#181410}}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.chips li{font:.9rem system-ui,sans-serif;padding:5px 11px;border-radius:99px;border:1px solid}
+.y{color:var(--ok);border-color:var(--ok)}
+.n{color:var(--warn);border-color:var(--warn)}
+.verdict{font-size:1.2rem;font-weight:700;margin:0 0 6px}
+.lock{display:flex;align-items:center;gap:14px}
+.lock svg{flex:none;width:44px;height:44px}
+.cd{font:700 1.6rem system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:20px;font:.9rem system-ui,sans-serif;color:var(--mute)}
+.stats b{color:var(--ink)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Latein täglich</h1>
+<p class="sub">Ein Satz pro Tag · Stoff der Klassen 6 bis 10 · Übersetzen, korrigieren, wiederkommen</p>
+<div id="app"></div>
+<p class="stats" id="stats"></p>
+</main>
+<script>
+const S=[
+{l:"Puer, qui in horto ludebat, matrem vocavit.",t:"Der Junge, der im Garten spielte, rief die Mutter.",k:"junge|knabe,garten,spielte|spielt,mutter,rief",g:"Relativsatz: „qui“ bezieht sich auf „puer“. Imperfekt „ludebat“ = Dauer, „vocavit“ = Perfekt (einmaliges Ereignis)."},
+{l:"Non scholae, sed vitae discimus.",t:"Nicht für die Schule, sondern für das Leben lernen wir.",k:"nicht,schule,sondern,leben,lernen",g:"Dativ des Zwecks bzw. Vorteils (scholae, vitae) – „für“ im Deutschen."},
+{l:"Magister discipulos monuit, ut diligenter laborarent.",t:"Der Lehrer ermahnte die Schüler, fleißig zu arbeiten.",k:"lehrer,schüler,ermahn|mahnte|aufforder,fleiß|eifrig|sorgfältig,arbeit",g:"„ut“ + Konjunktiv nach Verben des Aufforderns (Begehrsatz). Konjunktiv Imperfekt wegen Haupttempus Perfekt (consecutio temporum)."},
+{l:"Dicunt Romanos urbem pulchram aedificavisse.",t:"Man sagt, dass die Römer eine schöne Stadt gebaut haben.",k:"sagt|sagen|heißt,römer,stadt,schön,gebaut|erbaut|errichtet|baute",g:"AcI: Akkusativ (Romanos) + Infinitiv Perfekt (aedificavisse) = Vorzeitigkeit. Im Deutschen mit „dass“-Satz übersetzen."},
+{l:"Hostibus victis milites in castra redierunt.",t:"Nachdem die Feinde besiegt worden waren, kehrten die Soldaten ins Lager zurück.",k:"feind,besiegt|sieg|geschlagen,soldat,lager,zurück",g:"Ablativus absolutus (PPP): „hostibus victis“ – vorzeitig. Wiedergabe z. B. mit „nachdem“-Satz."},
+{l:"Cicero consul Catilinam e urbe expulit, ne rem publicam delere posset.",t:"Cicero vertrieb als Konsul Catilina aus der Stadt, damit dieser den Staat nicht zerstören könne.",k:"cicero,konsul,catilina,vertrieb|verbannte|trieb,stadt,damit|um,nicht,staat,zerstör",g:"Finalsatz mit „ne“ + Konjunktiv (Zweck, verneint). „res publica“ = Staat."},
+{l:"Gladiatores in arena pugnantes spectatores delectabant.",t:"Die in der Arena kämpfenden Gladiatoren erfreuten die Zuschauer.",k:"gladiator,arena,kämpf,zuschauer,erfreu|unterhiel|ergötz|vergnüg",g:"Partizip Präsens Aktiv (PPA): „pugnantes“ – gleichzeitig zum Prädikat. Kann auch mit „während sie kämpften“ übersetzt werden."},
+{l:"Libertas, quae nobis data est, defendenda est.",t:"Die Freiheit, die uns gegeben wurde, muss verteidigt werden.",k:"freiheit,gegeben,uns,verteidig,muss|soll|ist zu",g:"Gerundivum mit „esse“: Notwendigkeit („muss verteidigt werden“). Dazu Relativsatz mit PPP-Perfekt Passiv."},
+{l:"Cum fortuna adversa esset, tamen Romani spem non abiecerunt.",t:"Obwohl das Glück widrig war, gaben die Römer die Hoffnung nicht auf.",k:"obwohl|obgleich|wenn auch|zwar,römer,hoffnung,nicht",g:"„cum“ + Konjunktiv mit „tamen“ im Hauptsatz = konzessiv (obwohl). Ohne „tamen“ oft temporal oder kausal."},
+{l:"Servus, a domino liberatus, laetus ex urbe discessit.",t:"Der von seinem Herrn freigelassene Sklave verließ froh die Stadt.",k:"sklave,herr,freigelassen|befreit|freigelass,froh|glücklich|fröhlich,verließ|verlassen|ging|zog,stadt",g:"PPP als Participium coniunctum: „liberatus“ – vorzeitig, passiv. „a domino“ = Agens mit „a/ab“."},
+{l:"Quis nescit Romam caput orbis terrarum esse?",t:"Wer weiß nicht, dass Rom die Hauptstadt der Welt ist?",k:"wer,nicht,rom,hauptstadt|haupt,welt|erdkreis",g:"AcI nach „nescire“ (Verb des Wissens). „Quis“ = Fragepronomen, „orbis terrarum“ = Erdkreis."},
+{l:"Consul milites hortatus est, ut fortiter pugnarent.",t:"Der Konsul ermunterte die Soldaten, tapfer zu kämpfen.",k:"konsul,soldat,ermunter|ermahn|aufforder|anfeuer|angespornt,tapfer|mutig,kämpf",g:"Deponens: „hortatus est“ ist passiv in der Form, aber aktiv in der Bedeutung. Dazu „ut“ + Konjunktiv."},
+{l:"Rogavi eum, quid vellet.",t:"Ich fragte ihn, was er wolle.",k:"fragte,ihn,was,wolle|wollte|will",g:"Indirekter Fragesatz mit Konjunktiv (velle: „vellet“). Im Deutschen Konjunktiv I oder Indikativ möglich."},
+{l:"Si diligentius studuisses, melius scivisses.",t:"Wenn du fleißiger gelernt hättest, hättest du es besser gewusst.",k:"wenn,fleißiger|eifriger|gründlicher|sorgfältiger,hättest,besser,gewusst",g:"Irrealis der Vergangenheit: Konjunktiv Plusquamperfekt in Nebensatz und Hauptsatz."},
+{l:"Pompeius, vir magnae auctoritatis, a senatu dux creatus est.",t:"Pompeius, ein Mann von großem Ansehen, wurde vom Senat zum Feldherrn gewählt.",k:"pompeius,mann,ansehen|einfluss|autorität,senat,feldherr|anführer|führer|befehlshaber",g:"Genitivus qualitatis: „magnae auctoritatis“ = von großem Ansehen. Prädikatsnomen „dux“ im Nominativ (Passiv)."},
+{l:"Homines amicitiam colere debent, quia sine amicis vita misera est.",t:"Die Menschen müssen die Freundschaft pflegen, weil das Leben ohne Freunde elend ist.",k:"mensch,freundschaft,pflegen|pflege,weil|da,ohne,freund,elend|unglücklich|traurig|erbärmlich|armselig",g:"Kausaler „quia“-Satz mit Indikativ. „debent“ + Infinitiv = müssen."},
+{l:"Caesar Rubiconem transgressus bellum civile commovit.",t:"Nachdem Caesar den Rubikon überschritten hatte, löste er den Bürgerkrieg aus.",k:"caesar,rubikon,überschr,bürgerkrieg",g:"Participium coniunctum eines Deponens (transgressus): Partizip Perfekt mit aktivem Sinn, vorzeitig."},
+{l:"Nemo sapiens est, qui putat se omnia scire.",t:"Niemand ist weise, der glaubt, alles zu wissen.",k:"niemand|keiner,weise|klug,glaubt|meint,alles,wissen",g:"AcI mit Reflexivpronomen: „se … scire“ – „se“ bezieht sich auf das Subjekt des Satzes (qui)."},
+{l:"Tanta erat tempestas, ut nautae naves in portum reducerent.",t:"Der Sturm war so groß, dass die Seeleute die Schiffe in den Hafen zurückbrachten.",k:"so groß|solch|derart|dermaßen,sturm,dass,seeleute|matrosen|schiffer,schiff,hafen",g:"Konsekutivsatz: „tantus … ut“ + Konjunktiv (Folge). Unterschied zum Finalsatz: Tatsache, keine Absicht."},
+{l:"Aeneas, patriam relinquere coactus, in Italiam navigavit.",t:"Aeneas, der gezwungen war, seine Heimat zu verlassen, segelte nach Italien.",k:"aeneas,gezwungen|genötigt|musste|musst,heimat|vaterland,verlass,italien,segel|fuhr|reiste|schiff",g:"Participium coniunctum (coactus) mit abhängigem Infinitiv. „patriam“ = Akkusativobjekt zu „relinquere“."},
+{l:"Dum Romani dormiunt, Galli arcem capere conati sunt.",t:"Während die Römer schliefen, versuchten die Gallier, die Burg einzunehmen.",k:"während,römer,schlief|schläft,gallier,burg,versuch",g:"„dum“ + Präsens (Indikativ) für Gleichzeitigkeit, im Deutschen Präteritum. „conati sunt“ = Deponens."},
+{l:"Legatus nuntiavit hostes magnis copiis appropinquare.",t:"Der Gesandte meldete, dass die Feinde mit großen Truppen heranrückten.",k:"gesandte|legat|unterhändler,meld|berichtet,feind,truppen|streitkräft|scharen|mitteln,näher|heran|nähern",g:"AcI mit Infinitiv Präsens = Gleichzeitigkeit. „copiis“ = Ablativ des Mittels/der Begleitung; „copiae“ im Plural = Truppen."},
+{l:"Utinam pax diu maneat!",t:"Möge der Friede lange bleiben!",k:"möge|hoffentlich|wenn doch,friede|frieden,lange,bleib",g:"Optativ: „utinam“ + Konjunktiv Präsens = erfüllbarer Wunsch."},
+{l:"Cives timebant, ne hostes urbem oppugnarent.",t:"Die Bürger fürchteten, dass die Feinde die Stadt angreifen würden.",k:"bürger,fürchte|angst,dass,feind,stadt,angr|bestürm",g:"Verben des Fürchtens: „ne“ + Konjunktiv = „dass“ (etwas geschieht). „ut“ hieße „dass nicht“."},
+{l:"Epistulam scripsi, ut te de adventu meo certiorem facerem.",t:"Ich schrieb einen Brief, um dich von meiner Ankunft zu benachrichtigen.",k:"brief,um|damit,dich,ankunft,benachrichtig|informier|wissen lassen|mitteil",g:"„certiorem facere“ = benachrichtigen. Finalsatz mit „ut“ + Konjunktiv Imperfekt."}
+];
+const n=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+const dayNo=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const K="latein-taeglich-v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{done:[],streak:0,last:0}}catch(e){return{done:[],streak:0,last:0}}};
+const save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const app=document.getElementById("app");
+let timer;
+function check(sent,txt){
+  const t=n(txt);
+  return sent.k.split(",").map(g=>{const alts=g.split("|");return{w:alts[0],ok:alts.some(a=>t.includes(n(a.trim())))}});
+}
+function verdict(p){return p>=.8?["Sehr gut!","y"]:p>=.5?["Ganz ordentlich – schau dir die Lücken an.","n"]:["Noch nicht ganz – lies die Musterübersetzung genau.","n"]}
+function render(){
+  clearInterval(timer);
+  const d=dayNo(),sent=S[d%S.length],st=load(),rec=st.done.find(x=>x.d===d);
+  const head=`<section class="card"><div class="lbl">Satz des Tages</div><p class="lat" lang="la">${sent.l}</p></section>`;
+  if(rec){
+    const res=check(sent,rec.a),ok=res.filter(r=>r.ok).length,[v,c]=verdict(ok/res.length);
+    app.innerHTML=head+`<section class="card" aria-live="polite"><div class="lbl">Deine Übersetzung</div><p>${esc(rec.a)}</p>
+<p class="verdict ${c}">${v} (${ok} von ${res.length} Kernpunkten)</p>
+<ul class="chips">${res.map(r=>`<li class="${r.ok?"y":"n"}">${r.ok?"✓":"✗"} ${esc(r.w)}</li>`).join("")}</ul>
+<div class="lbl" style="margin-top:18px">Musterübersetzung</div><p>${sent.t}</p>
+<div class="lbl">Grammatik</div><p>${sent.g}</p></section>
+<section class="card lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+<div><div class="lbl" style="margin:0">Gesperrt – nächster Satz in</div><div class="cd" id="cd" role="timer">--:--:--</div></div></section>`;
+    const tick=()=>{const x=new Date(),m=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1),s=Math.max(0,Math.floor((m-x)/1e3));
+      if(dayNo()!==d){render();return}
+      document.getElementById("cd").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":")};
+    tick();timer=setInterval(tick,1000);
+  }else{
+    app.innerHTML=head+`<section class="card"><label for="a" class="lbl">Deine Übersetzung ins Deutsche</label>
+<textarea id="a" placeholder="Schreibe hier deine Übersetzung …" autocomplete="off" spellcheck="false"></textarea>
+<button id="go" disabled>Abgeben und korrigieren</button>
+<p class="sub" style="margin:10px 0 0;font-size:.85rem">Nach dem Abgeben wird der Tag gesperrt.</p></section>`;
+    const a=document.getElementById("a"),b=document.getElementById("go");
+    a.oninput=()=>b.disabled=a.value.trim().length<5;
+    b.onclick=()=>{const s=load();s.done.push({d,a:a.value.trim()});s.streak=s.last===d-1?s.streak+1:1;s.last=d;save(s);render()};
+  }
+  const s2=load();
+  document.getElementById("stats").innerHTML=`<span>Serie: <b>${s2.last>=d-1?s2.streak:0}</b> Tage</span><span>Geübt: <b>${s2.done.length}</b> Sätze</span>`;
+}
+render();
+</script>
+</body>
+</html>
